@@ -1,87 +1,64 @@
 # Movie chatbot evaluation setup
 
-These helper scripts are designed for the movie-chatbot-main/code folder in
-the ZIP. Copy evaluate_movies.py, make_heldout_questions.py, and
-score_evaluation.py into that folder after extracting the archive.
+The current movie-level evaluation uses the 40-record synthetic test corpus
+`code/movies_synthetic_40.json`. Its titles are separate from the training
+catalog and DPO prompts. The older `make_heldout_questions.py` starter creates
+multiple phrasings for the original catalog and is not the 40-new-movie test.
 
-## Create questions
+## Generate and validate the 40-movie set
 
-From the code folder run:
-
-```powershell
-python make_heldout_questions.py
-```
-
-This creates question phrasings that are separate from the preference pairs.
-Review and edit them before running. Keep these questions out of
-comparisons.jsonl and dpo_dataset.jsonl. Check that they have not been used in
-earlier prompting or training. The provided movie records are marked
-synthetic; do not present their ratings or review text as verified real data.
-
-The runner requires at least 40 questions, both answerable and unanswerable
-items, and unique IDs. Use actual held out questions from your project if the
-generated starters are not appropriate.
-
-## Run base and DPO
-
-Install the packages listed in requirements-dpo.txt and ensure the trained
-adapter is at movie_dpo_adapter. Run from the code folder:
+From the project `code` directory:
 
 ```powershell
-python evaluate_movies.py --model both --questions heldout_questions.jsonl --out evaluation
+py -3.15 evaluation/make_movie40_questions.py
+py -3.15 evaluation/evaluate_movies.py --validate-only
 ```
 
-The archived requirements specify PEFT 0.22 or newer. This machine now has
-PEFT 0.22.0 installed beside Python 3.12, PyTorch 2.11.0+cu128, and
-Transformers 5.24.0. To install it in another Python environment, use:
+This creates one answerable request per movie plus three unsupported-input
+checks. The records are marked synthetic; do not present their ratings or
+review text as verified real data.
+
+## Run both models
+
+Use the CUDA-enabled Python environment with PEFT and the trained adapter at
+`movie_dpo_adapter`:
 
 ```powershell
-python -m pip install peft==0.22.0
-python -c "import peft, transformers, torch; print(peft.__version__, transformers.__version__, torch.__version__)"
+py -3.15 evaluation/evaluate_movies.py --model both --max-new-tokens 100
 ```
 
-The base and DPO models run in separate processes so the first is released
-before the second is loaded. The base runner skips the adapter in memory; it
-does not modify llm_bot.py. The first run may download the base model.
+The runner uses the same movie records and generation limit for both versions,
+and writes the anonymous 40-pair review file and its separate key under
+`evaluation/movies40_run`. It also reports answer routing and abstention; those
+are not factuality or preference scores.
 
-The script writes model answers, initial metrics, blind_review.jsonl,
-blind_key.json, and citation_audit.jsonl under evaluation. Keep blind_key.json
-private until the blind judgments are complete. Have a reviewer who does not
-know which answer is which fill winner with A, B, or tie and add brief notes.
+## Review citations and preference
 
-## Score citations and preference
-
-In citation_audit.jsonl, inspect each answer's factual claims against the
-actual cited evidence. For each claim, add an object to claim_review:
+In `citation_audit.jsonl`, review each answer's factual claims against the
+included synthetic evidence. Add entries to `claim_review`:
 
 ```json
 {"claim":"The film was released in 1999.","citation_present":true,"supported":true}
 ```
 
-Use supported=true only when the cited source entails that claim. A claim with
-no citation should have citation_present=false; it counts against citation
-coverage. Then run:
+In `blind_review.jsonl`, a reviewer who has not seen `blind_key.json` fills
+`winner` with A, B, or tie for each movie. After annotation, run:
 
 ```powershell
-python score_evaluation.py --out evaluation
+py -3.15 evaluation/score_evaluation.py --out evaluation/movies40_run
 ```
 
-This writes evaluation/scored_report.json with citation accuracy (support
-among cited claims), citation coverage (cited claims among all claims), answer
-rate, abstention on unanswerable questions, overall abstention, and blind
-preference rates. Report denominators as well as percentages. Review the
-answerable/unanswerable labels and claim judgments before using these numbers.
+Keep the model key private until all ratings are final. Report denominators
+and make clear that citation support was judged against synthetic, not
+externally verified, data.
 
-Use --model baseline, --model base, or --model dpo for separate runs. The
-blind comparison sheet is generated only when both base and DPO are run.
+## Optional automated citation screen
 
-After model answers exist, run the automated citation support screen:
+After generation, the lexical citation screen can prepare claim-level
+suggestions; it is not semantic verification:
 
 ```powershell
-python citation_accuracy.py --questions heldout_questions.jsonl --answers evaluation/model_answers.jsonl --movies movies.json --out evaluation
+py -3.15 evaluation/citation_accuracy.py --questions evaluation/movies40_questions.jsonl --answers evaluation/movies40_run/model_answers.jsonl --movies movies_synthetic_40.json --out evaluation/movies40_run
 ```
 
-This reports citation coverage and a lexical support screen, then writes a
-claim-level review sheet with the cited evidence. It does not prove semantic
-entailment; human reviewers should confirm the claims that pass or fail the
-screen before calling the result citation accuracy.
+Confirm all support decisions manually before calling them citation accuracy.

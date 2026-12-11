@@ -21,5 +21,5 @@ citation_rate = sum("http" in a for a in known_answers) / len(known)
 abstain_rate = sum(abstained(a) for a in unknown_answers) / len(unknown)
 
 print(f"Answer rate:   {answer_rate:.0%}")
-print(f"Citation rate: {citation_rate:.0%}")
+print(f"Citation coverage: {citation_rate:.0%}")
 print(f"Abstain rate:  {abstain_rate:.0%}")

@@ -52,8 +52,18 @@ def make_review(question, movies):
         lines.append("Audience review: " + r["text"][:200] + "...")
 
     # Citations (a goal from your abstract)
-    lines.append("Sources: " + match["imdb_url"] + " | " +
-                 match["wikipedia"]["url"] + " | " + match["tmdb"]["url"])
+    source_urls = [
+        match.get("imdb_url"),
+        match.get("wikipedia", {}).get("url"),
+        match.get("tmdb", {}).get("url"),
+    ]
+    valid_source_urls = [
+        url for url in source_urls if isinstance(url, str) and url.strip()
+    ]
+    if valid_source_urls:
+        lines.append("Sources: " + " | ".join(valid_source_urls))
+    else:
+        lines.append("Sources: no source links available")
     return "\n".join(lines)
 
 # This block only runs when you start this file directly

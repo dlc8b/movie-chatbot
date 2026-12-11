@@ -1,0 +1,33 @@
+{
+  "models": {
+    "base": {
+      "answerable_n": 40,
+      "unanswerable_n": 3,
+      "answer_rate": 1.0,
+      "abstain_rate_on_unanswerable": 1.0,
+      "overall_abstain_rate": 0.06976744186046512,
+      "citation_accuracy": null,
+      "citation_coverage": null,
+      "cited_claims_reviewed": 0
+    },
+    "dpo": {
+      "answerable_n": 40,
+      "unanswerable_n": 3,
+      "answer_rate": 1.0,
+      "abstain_rate_on_unanswerable": 1.0,
+      "overall_abstain_rate": 0.06976744186046512,
+      "citation_accuracy": null,
+      "citation_coverage": null,
+      "cited_claims_reviewed": 0
+    }
+  },
+  "blind_comparison": {
+    "base_wins": 0,
+    "dpo_wins": 0,
+    "ties": 0,
+    "reviewed_questions": 0,
+    "base_win_rate": null,
+    "dpo_win_rate": null,
+    "tie_rate": null
+  }
+}

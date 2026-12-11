@@ -125,19 +125,51 @@ quality.
 
 ## Evaluation
 
-The project will prepare a held-out benchmark of at least **40 realistic movie questions** with verified answers and source links.
-
-The initial system and the system after DPO will be compared using the same questions and retrieval setup.
+The movie-level test set is `code/movies_synthetic_40.json`: 40 distinct
+movie records, with one held-out request per movie and three separate
+unsupported-input checks. The movie titles are disjoint from the original
+catalog and DPO prompts. The records are synthetic approximations, not
+independently verified real-world data; results measure consistency with this
+test evidence, not real movie fact accuracy.
 
 The evaluation will measure:
 
-- **Answer Quality:** The share of responses judged correct, relevant, and consistent with their sources.
-- **Citation Correctness:** The share of cited pages that support the claims made.
-- **Appropriate Abstention:** The share of unanswerable or unsupported questions for which the chatbot acknowledges the evidence gap.
-- **Preference Win Rate:** The share of paired responses preferred by reviewers who do not know which version produced them.
+- **Answer Rate:** The share of answerable questions receiving a substantive response.
+- **Citation Accuracy:** The share of reviewed cited factual claims supported by their cited evidence.
+- **Abstain Rate:** The share of unanswerable questions where the chatbot acknowledges the evidence gap.
+- **Blind Preference:** The share of non-tied, non-skipped pairs preferred by reviewers who do not know which version produced them.
 - **Learning from Mistakes:** Before-and-after results, including at least three examples of initially weak or incorrect answers that improved after feedback.
 
-The team will report the evaluation rubric, sample sizes, and results for both system versions. Failures will also be tracked to ensure that improvements in user preference do not come at the expense of factual accuracy or citation quality.
+### Running the 40-movie comparison
+
+From the `code` directory, generate one question per synthetic movie, validate
+that all 40 titles are new to the catalog and DPO prompts, then run both models
+on identical evidence and generation settings:
+
+```powershell
+py -3.15 evaluation/make_movie40_questions.py
+py -3.15 evaluation/evaluate_movies.py --validate-only
+py -3.15 evaluation/evaluate_movies.py --model both --max-new-tokens 100
+```
+
+The run writes model answers, answer/abstention metrics, a randomized
+`evaluation/movies40_run/blind_review.jsonl`, a private
+`evaluation/movies40_run/blind_key.json`, and a claim-level citation audit.
+Have reviewers score the 40 movie pairs without seeing the key. Fill in the
+citation support annotations and blind `winner` fields before running:
+
+```powershell
+py -3.15 evaluation/score_evaluation.py --out evaluation/movies40_run
+```
+
+The three unsupported-input checks provide a separate abstention denominator;
+they are excluded from the 40-movie blind preference sheet. Report citation
+accuracy only after human review of claim support. Keep the synthetic-data
+limitation explicit in the report.
+
+Results from the completed paired run, including citation coverage and the
+pending blind-review status, are documented in
+[40-Movie Base vs. DPO Evaluation Results](code/evaluation/MOVIE_40_RUN_RESULTS.md).
 
 ## Team
 

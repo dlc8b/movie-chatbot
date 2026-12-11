@@ -74,12 +74,19 @@ def build_evidence(movie):
     reviews = " | ".join(
         review["text"][:300] for review in movie["tmdb"]["reviews"][:3]
     )
+    tmdb_url = movie["tmdb"].get("url")
+    tmdb_reference = ""
+    if isinstance(tmdb_url, str) and tmdb_url:
+        tmdb_reference = f" ({tmdb_url})"
+    synthetic_note = ""
+    if movie.get("synthetic") is True:
+        synthetic_note = " [Synthetic test data; not independently verified.]"
     return (
-        f"Movie: {movie['title']} ({movie['year']})\n"
+        f"Movie: {movie['title']} ({movie['year']}){synthetic_note}\n"
         f"[1] Ratings via OMDb ({movie['imdb_url']}): {ratings}\n"
         f"[2] Wikipedia ({movie['wikipedia']['url']}): "
         f"{movie['wikipedia']['text'][:1000]}\n"
-        f"[3] TMDB audience reviews ({movie['tmdb']['url']}): {reviews}"
+        f"[3] TMDB audience reviews{tmdb_reference}: {reviews}"
     )
 
 

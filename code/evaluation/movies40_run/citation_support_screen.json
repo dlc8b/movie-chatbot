@@ -1,0 +1,20 @@
+{
+  "base": {
+    "claims_screened": 553,
+    "claims_with_attributable_citations": 0,
+    "citation_coverage": 0.0,
+    "cited_claims_passing_overlap_screen": 0,
+    "automated_support_rate_screen": null,
+    "threshold": 0.5,
+    "interpretation": "Lexical overlap screening only; manually verify entailment before reporting as citation accuracy."
+  },
+  "dpo": {
+    "claims_screened": 569,
+    "claims_with_attributable_citations": 0,
+    "citation_coverage": 0.0,
+    "cited_claims_passing_overlap_screen": 0,
+    "automated_support_rate_screen": null,
+    "threshold": 0.5,
+    "interpretation": "Lexical overlap screening only; manually verify entailment before reporting as citation accuracy."
+  }
+}
